@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#06070E" />
     <meta
       name="description"
-      content="metamotion closes the evaluation loop for physical AI. Every checkpoint runs thousands of simulated scenarios, AI agents investigate what fails, and each release gets a verdict backed by evidence."
+      content="For teams shipping robot policies: metamotion runs every checkpoint through thousands of simulated scenarios, AI agents explain every failure, and releases gate on evidence — so regressions get caught in simulation, not on your robot."
     />
     <meta property="og:title" content="metamotion · continuous policy evaluation for physical AI" />
     <meta
@@ -46,13 +46,13 @@
           <div class="hero__copy">
             <p class="eyebrow reveal" style="--i: 0">00 · continuous policy evaluation</p>
             <h1 class="hero__title reveal" style="--i: 1" id="hero-title">
-              prove the policy before the&nbsp;robot&nbsp;<em>moves</em>.
+              metamotion proves the policy before the&nbsp;robot&nbsp;<em>moves</em>.
             </h1>
             <p class="hero__lede reveal" style="--i: 2">
-              every fast-moving field of engineering closed its feedback loop. robotics still
-              proves readiness by watching the robot. metamotion closes the loop in simulation:
-              every checkpoint runs thousands of scenarios, AI agents investigate the failures,
-              and each release gets a verdict backed by evidence.
+              built for teams shipping robot policies. every checkpoint runs thousands of
+              simulated scenarios, AI agents replay and explain each failure, and the release
+              gates on evidence — so a regression gets caught here, in simulation, not three
+              weeks later on your robot.
             </p>
             <div class="hero__actions reveal" style="--i: 3">
               <a class="btn btn--fill" href="#access">request access</a>
@@ -267,8 +267,9 @@
         </div>
 
         <p class="panel__caption">
-          scenario parameters sweep lighting, friction, payload, occlusion, clutter and actuator lag.
-          click a coral cell to jump to its investigation. run data is illustrative.
+          metamotion sweeps lighting, friction, payload, occlusion, clutter and actuator lag —
+          and attaches an investigation to every failure it finds. click a coral cell to read one.
+          run data is illustrative.
         </p>
       </section>
 
@@ -377,8 +378,8 @@ run.report()   # pass 94.2% · 3 regressions · blocked</code></pre>
             </p>
             <p>
               that’s the difference between a tool and a system of record: the suite accrues
-              alongside your code. the tenth sensor swap validates in an afternoon because nine
-              investigations already live in the repo. a year in, your eval suite knows your
+              alongside your code. the tenth sensor swap validates faster than the first, because
+              nine investigations already live in the repo. a year in, your eval suite knows your
               robot’s failure modes better than any single engineer does.
             </p>
           </div>
@@ -491,8 +492,9 @@ run.report()   # pass 94.2% · 3 regressions · blocked</code></pre>
         <div class="access__card">
           <h2 class="access__title" id="access-title">run your first eval.</h2>
           <p class="access__lede">
-            we onboard a few teams at a time, mostly robotics startups and embodied-AI labs. tell us
-            where to reach you and we’ll wire the first suite with you.
+            we onboard a few teams at a time, mostly robotics startups and embodied-AI labs. tell
+            us where to reach you and we’ll wire the first suite with you — your next checkpoint
+            ships with evidence attached.
           </p>
           <form class="cta-form" id="access-form" novalidate>
             <div class="cta-form__field">

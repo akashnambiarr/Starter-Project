@@ -333,7 +333,7 @@ a {
 
 .hero__lede {
   margin-block-start: var(--space-lg);
-  max-width: 52ch;
+  max-width: 42ch; /* clears the apparatus callout leaders at laptop widths */
   color: var(--color-muted);
   font-size: var(--text-md);
   line-height: 1.55;
