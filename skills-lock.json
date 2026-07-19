@@ -5,6 +5,12 @@
       "source": "conductor.build",
       "sourceType": "well-known",
       "computedHash": "8e569de473ace71625b35389453d8ef84be0bd19cc15094a86fa3b66763e5506"
+    },
+    "hallmark": {
+      "source": "nutlope/hallmark",
+      "sourceType": "github",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "computedHash": "8a8ecafd613f09e701330b5aa4a591ac539abb2605596df4a2394f03628d1d76"
     }
   }
 }

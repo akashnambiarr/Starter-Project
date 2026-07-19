@@ -2,420 +2,529 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#06070E" />
     <meta
       name="description"
-      content="A tiny train dispatcher. Click anywhere to send a train chugging across the screen."
+      content="metamotion closes the evaluation loop for physical AI. Every checkpoint runs thousands of simulated scenarios, AI agents investigate what fails, and each release gets a verdict backed by evidence."
     />
-    <meta property="og:title" content="welcome to conductor" />
-    <meta property="og:description" content="Click anywhere to dispatch a train." />
+    <meta property="og:title" content="metamotion · continuous policy evaluation for physical AI" />
+    <meta
+      property="og:description"
+      content="Prove the policy before the robot moves. metamotion closes the evaluation loop for physical AI: thousands of simulated scenarios per checkpoint, agent-investigated failures, regression diffs, deployment verdicts."
+    />
     <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./public/favicon.svg" />
     <link rel="icon" type="image/png" href="./public/favicon.png" />
-    <title>welcome to conductor</title>
-    <style>
-      :root {
-        color-scheme: light;
-        --ink: #151515;
-        --muted: #7a7a7a;
-        --faint: #d9d9d9;
-        --paper: #fbfbfa;
-        --panel: rgba(255, 255, 255, 0.72);
-        --accent: #111;
-      }
+    <title>metamotion · continuous policy evaluation for physical AI</title>
 
-      * {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        min-height: 100%;
-      }
-
-      body {
-        margin: 0;
-        overflow: hidden;
-        background: var(--paper);
-        color: var(--ink);
-        font-family:
-          ui-sans-serif,
-          -apple-system,
-          BlinkMacSystemFont,
-          "SF Pro Text",
-          "Helvetica Neue",
-          Helvetica,
-          Arial,
-          sans-serif;
-        font-feature-settings: "kern";
-      }
-
-      main {
-        position: relative;
-        display: block;
-        width: 100vw;
-        min-height: 100svh;
-        overflow: hidden;
-        cursor: pointer;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-
-      .hero {
-        position: absolute;
-        inset: 0;
-        display: grid;
-        place-items: center;
-        gap: 18px;
-        padding: 32px;
-        text-align: center;
-        transition: opacity 600ms ease;
-        pointer-events: none;
-      }
-
-      .hero.dispatched {
-        opacity: 0;
-      }
-
-      .hero-inner {
-        display: grid;
-        gap: 18px;
-        place-items: center;
-      }
-
-      .train-emoji {
-        display: inline-block;
-        font-size: clamp(56px, 10vw, 96px);
-        line-height: 1;
-        transform-origin: 50% 60%;
-        pointer-events: auto;
-      }
-
-      .train-emoji:hover {
-        animation: wiggle 600ms ease-in-out;
-      }
-
-      .tagline {
-        max-width: 28ch;
-        color: var(--muted);
-        font-size: 14px;
-        font-weight: 450;
-        letter-spacing: 0;
-        line-height: 1.5;
-      }
-
-      .train {
-        position: fixed;
-        left: 0;
-        z-index: 1;
-        font-size: clamp(38px, 6vw, 56px);
-        line-height: 1;
-        pointer-events: none;
-        animation-fill-mode: forwards;
-        animation-timing-function: linear;
-        will-change: transform;
-      }
-
-      .train.ltr {
-        animation-name: train-ltr;
-      }
-
-      .train.rtl {
-        animation-name: train-rtl;
-      }
-
-      .steam {
-        position: fixed;
-        z-index: 0;
-        color: #c9c9c7;
-        font-size: 18px;
-        pointer-events: none;
-        animation: puff 1400ms ease-out forwards;
-        will-change: transform, opacity;
-      }
-
-      .mute-toggle {
-        position: fixed;
-        top: 16px;
-        right: 16px;
-        z-index: 10;
-        display: inline-flex;
-        width: 38px;
-        height: 38px;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid var(--faint);
-        border-radius: 999px;
-        background: var(--panel);
-        color: var(--ink);
-        cursor: pointer;
-        font-size: 16px;
-        backdrop-filter: blur(14px);
-        transition:
-          border-color 150ms ease,
-          background 150ms ease,
-          transform 150ms ease;
-      }
-
-      .mute-toggle:hover {
-        background: #fff;
-        border-color: #b8b8b8;
-        transform: translateY(-1px);
-      }
-
-      .mute-toggle:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 3px;
-      }
-
-      .counter {
-        position: fixed;
-        bottom: 16px;
-        left: 16px;
-        z-index: 10;
-        color: var(--muted);
-        font-size: 13px;
-        font-weight: 450;
-        letter-spacing: 0;
-        pointer-events: none;
-      }
-
-      @keyframes wiggle {
-        0%,
-        100% {
-          transform: rotate(0);
-        }
-
-        25% {
-          transform: translateY(-4px) rotate(-6deg);
-        }
-
-        75% {
-          transform: translateY(-4px) rotate(6deg);
-        }
-      }
-
-      @keyframes train-ltr {
-        from {
-          transform: translateX(-15vw) scaleX(-1);
-        }
-
-        to {
-          transform: translateX(115vw) scaleX(-1);
-        }
-      }
-
-      @keyframes train-rtl {
-        from {
-          transform: translateX(115vw);
-        }
-
-        to {
-          transform: translateX(-15vw);
-        }
-      }
-
-      @keyframes puff {
-        0% {
-          opacity: 0.7;
-          transform: translate(0, 0) scale(0.8);
-        }
-
-        100% {
-          opacity: 0;
-          transform: translate(0, -40px) scale(1.4);
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .hero,
-        .train-emoji:hover {
-          animation: none;
-          transition: none;
-        }
-
-        .steam {
-          display: none;
-        }
-
-        .train.ltr,
-        .train.rtl {
-          left: 50%;
-          animation: fade-blip 1500ms ease both !important;
-        }
-
-        @keyframes fade-blip {
-          0% {
-            opacity: 0;
-            transform: translateX(-50%) scale(0.85);
-          }
-
-          20%,
-          80% {
-            opacity: 1;
-            transform: translateX(-50%) scale(1);
-          }
-
-          100% {
-            opacity: 0;
-            transform: translateX(-50%) scale(1);
-          }
-        }
-      }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./site.css" />
   </head>
+
   <body>
-    <main id="dispatcher">
-      <div class="hero" id="hero">
-        <div class="hero-inner">
-          <span class="train-emoji" role="img" aria-label="train">🚂</span>
-          <span class="tagline">Click anywhere to dispatch a train.</span>
-        </div>
-      </div>
+    <a class="skip-link" href="#main">skip to content</a>
 
-      <button
-        class="mute-toggle"
-        id="mute"
-        type="button"
-        aria-label="Mute"
-        aria-pressed="false"
+    <!-- ── nav · N9 edge-aligned minimal ─────────────────────── -->
+    <header class="nav" aria-label="site">
+      <a class="nav__wordmark" href="#top"
+        ><img class="nav__mark" src="./public/logo.png" alt="" width="36" height="36" />MetaMotion</a
       >
-        🔊
-      </button>
+      <a class="btn btn--chip" href="#access">request access</a>
+    </header>
 
-      <div class="counter" id="counter" aria-live="polite">0 trains dispatched</div>
+    <main id="main">
+      <!-- ── hero · workbench split · apparatus right ──────────── -->
+      <section class="hero" id="top" aria-labelledby="hero-title">
+        <div class="hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow reveal" style="--i: 0">00 · continuous policy evaluation</p>
+            <h1 class="hero__title reveal" style="--i: 1" id="hero-title">
+              prove the policy before the&nbsp;robot&nbsp;<em>moves</em>.
+            </h1>
+            <p class="hero__lede reveal" style="--i: 2">
+              every fast-moving field of engineering closed its feedback loop. robotics still
+              proves readiness by watching the robot. metamotion closes the loop in simulation:
+              every checkpoint runs thousands of scenarios, AI agents investigate the failures,
+              and each release gets a verdict backed by evidence.
+            </p>
+            <div class="hero__actions reveal" style="--i: 3">
+              <a class="btn btn--fill" href="#access">request access</a>
+              <a class="link-cta" href="#run">watch a policy fail<span aria-hidden="true"> ↓</span></a>
+            </div>
+          </div>
+
+          <!-- apparatus · evaluation chamber · pure CSS, decorative -->
+          <figure class="apparatus reveal" style="--i: 2" aria-hidden="true">
+            <div class="chamber">
+              <span class="chamber__electrode" style="--y: 20%"></span>
+              <span class="chamber__electrode" style="--y: 40%"></span>
+              <span class="chamber__electrode" style="--y: 60%"></span>
+              <span class="chamber__electrode" style="--y: 80%"></span>
+              <span class="chamber__filament"></span>
+              <span class="chamber__glow"></span>
+              <span class="chamber__stencil">EV-01</span>
+            </div>
+            <ul class="callouts">
+              <li class="callout callout--left" style="--y: 12%"><span>policy · grasp-v42</span></li>
+              <li class="callout callout--right" style="--y: 34%"><span>suite · kitchen-v2</span></li>
+              <li class="callout callout--left" style="--y: 58%"><span>scn · 4,096 / run</span></li>
+              <li class="callout callout--right" style="--y: 82%"><span>verdict · 3 regressions</span></li>
+            </ul>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ── meter strip · printed readout ──────────────────────── -->
+      <aside class="meter" aria-label="sample evaluation readout">
+        <p class="meter__label">suite · kitchen-v2 · 4,096 scn</p>
+        <div class="meter__bars" aria-hidden="true"></div>
+        <p class="meter__label meter__label--right">pass 94.2% · 3 regressions</p>
+      </aside>
+
+      <!-- ── 01 · the missing loop ──────────────────────────────── -->
+      <section class="section section--problem" aria-labelledby="problem-title">
+        <header class="section__head">
+          <p class="eyebrow">01 · the missing loop</p>
+          <h2 class="section__title" id="problem-title">code has tests. proofs have verifiers. robots have field days.</h2>
+        </header>
+        <div class="problem__grid">
+          <div class="problem__prose">
+            <p>
+              when software engineers want to know whether a change is safe, they run the tests.
+              mathematicians hand the proof to a verifier and get an answer in seconds. the fields
+              that move fastest all share one thing: a loop that answers <i>did this make it
+              better?</i> without a human standing in the middle.
+            </p>
+            <p>
+              robotics never got that loop. the real world runs at one second per second — field
+              time is scarce, rigs are expensive, and no two trials are ever quite the same. so
+              teams improvise: a mock kitchen on the loading dock, a rented house for a weekend of
+              trials, last quarter’s logs replayed against this week’s checkpoint. substitutes for
+              a loop that isn’t there.
+            </p>
+            <p>
+              and a policy is not code. code fails the same way twice; a policy fails at 2 a.m.,
+              when the lighting shifts on the third drawer. so readiness gets proven the only way
+              left — put the checkpoint on the robot and watch. at seventy trials, a 90% success
+              rate carries an error bar fifteen points wide. nobody reruns seventy trials per
+              commit, so regressions ride along with improvements, and “it looked good on the
+              bench” stands in for evidence.
+            </p>
+          </div>
+          <aside class="problem__aside" aria-label="how reliability compounds">
+            <p class="problem__aside-label">long-horizon arithmetic</p>
+            <dl class="compound">
+              <div class="compound__row"><dt>grasp</dt><dd class="tnum"><span class="tick" data-target="95">95</span>% per attempt</dd></div>
+              <div class="compound__row"><dt>plan</dt><dd class="tnum"><span class="tick" data-target="94">94</span>% per step</dd></div>
+              <div class="compound__row"><dt>navigate</dt><dd class="tnum"><span class="tick" data-target="96">96</span>% per leg</dd></div>
+              <div class="compound__row compound__row--sum"><dt>twenty steps later</dt><dd>a coin flip</dd></div>
+            </dl>
+            <p class="problem__aside-note">reliabilities don’t average across a task. they multiply.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ── 02 · a run · interactive evaluation panel ──────────── -->
+      <section class="section section--run" id="run" aria-labelledby="run-title">
+        <header class="section__head">
+          <p class="eyebrow">02 · a run</p>
+          <h2 class="section__title" id="run-title">watch a checkpoint earn its verdict.</h2>
+          <p class="section__lede">
+            below: the loop, running. a re-enactment of run #1847, policy
+            <span class="tag">grasp-v42</span> against suite <span class="tag">kitchen-v2</span>.
+            first, one scenario in the simulator. then all 4,096 at once. coral means failed, and
+            every failure gets an investigation.
+          </p>
+        </header>
+
+        <!-- product film · scn-2141 · three.js viewport, scrubbable -->
+        <figure
+          class="stage"
+          id="film"
+          aria-label="product film: scenario 2141 in a 3D simulation viewport. a robot arm grasps a mug at 240 lux and passes. the suite sweeps illumination down to 18 lux, the wrist camera saturates, the grasp slips at 2.4 seconds and fails. agents replay the rollout, isolate the exposure cause, write a minimal repro, and a retry with exposure compensation passes. verdict: 24 adjacent scenarios queued, evidence attached."
+        >
+          <div class="stage__viewport">
+            <div class="stage__canvaswrap">
+              <canvas class="stage__scene" id="film-canvas" aria-hidden="true"></canvas>
+              <div class="stage__caminset" aria-hidden="true"></div>
+              <p class="stage__camlabel" aria-hidden="true">wrist-cam</p>
+              <p class="chip chip--comp" id="film-comp" aria-hidden="true">exposure comp +2.5 ev</p>
+
+              <div class="stage__nogl" id="film-nogl" hidden aria-hidden="true">
+                <p class="stage__nogl-line">3D viewport unavailable — WebGL is off in this browser.</p>
+                <p class="stage__nogl-sub">the run story still plays below: badges, trace, and verdict.</p>
+              </div>
+
+              <p class="badge badge--pass" id="film-pass1" aria-hidden="true">pass · grasp 240 lux</p>
+              <p class="badge badge--fail" id="film-fail" aria-hidden="true">fail · slip @ 2.4 s</p>
+              <p class="badge badge--pass" id="film-pass2" aria-hidden="true">pass · retry 18 lux</p>
+
+              <div class="stage__endcard" id="film-end" aria-hidden="true">
+                <p class="stage__endline">24 adjacent scenarios queued · evidence attached</p>
+                <p class="stage__endmark">MetaMotion</p>
+              </div>
+            </div>
+
+            <div class="stage__chips" aria-hidden="true">
+              <p class="chip">scn-2141 · kitchen-v2</p>
+              <p class="chip">illum <span id="film-lux">240</span> lux</p>
+              <p class="chip">t <span id="film-t">0.0</span> s</p>
+            </div>
+
+            <ol class="stage__trace" id="film-trace" aria-label="agent investigation">
+              <li>agent · replaying scn-2141</li>
+              <li>sweep illum 12 → 80 lux · fails below 25</li>
+              <li>cause: wrist-cam exposure saturates</li>
+              <li>repro scn-2141-min · 24 adjacent queued</li>
+            </ol>
+          </div>
+
+          <div class="stage__bar">
+            <button class="btn btn--chip btn--sm" id="film-play" type="button">play</button>
+            <input
+              id="film-scrub"
+              type="range"
+              min="0"
+              max="19000"
+              step="50"
+              value="0"
+              list="film-marks"
+              aria-label="film timeline, 19 seconds"
+            />
+            <datalist id="film-marks">
+              <option value="0"></option>
+              <option value="3200"></option>
+              <option value="6400"></option>
+              <option value="10200"></option>
+              <option value="14400"></option>
+              <option value="17200"></option>
+            </datalist>
+            <div class="stage__chapters" role="group" aria-label="film chapters">
+              <button type="button" data-t="0">grasp</button>
+              <button type="button" data-t="3200">sweep</button>
+              <button type="button" data-t="6400">fail</button>
+              <button type="button" data-t="10200">investigate</button>
+              <button type="button" data-t="14400">verify</button>
+              <button type="button" data-t="17200">verdict</button>
+            </div>
+          </div>
+          <p class="visually-hidden" id="film-status" role="status"></p>
+        </figure>
+
+        <div class="panel" id="eval-panel">
+          <div class="panel__bar">
+            <p class="panel__id">metamotion · run #1847 · demo</p>
+            <p class="panel__tally tnum" aria-hidden="true"><span id="tally">0</span> / 4,096</p>
+            <p class="panel__chip" id="run-chip" aria-hidden="true"><i class="dot"></i><span>idle</span></p>
+            <div class="panel__controls" role="group" aria-label="demo controls">
+              <button class="btn btn--chip btn--sm" id="btn-replay" type="button">replay run</button>
+              <button class="btn btn--chip btn--sm" id="btn-compare" type="button" aria-pressed="false">
+                compare v41 → v42
+              </button>
+            </div>
+          </div>
+
+          <div class="panel__body">
+            <div class="matrix-wrap">
+              <div
+                class="matrix"
+                id="matrix"
+                role="img"
+                tabindex="0"
+                aria-label="evaluation matrix: one shard of 256 scenarios filling with pass and fail results. use arrow keys to inspect individual scenarios, enter to jump to a failure’s investigation."
+              ></div>
+              <p class="matrix__meta">
+                <span class="matrix__shard">shard 09/16 · 256 scenarios</span>
+                <span class="matrix__legend" aria-hidden="true">
+                  <i class="swatch swatch--pass"></i>pass
+                  <i class="swatch swatch--fail"></i>fail
+                  <i class="swatch swatch--fixed"></i>fixed vs v41
+                </span>
+              </p>
+              <p class="visually-hidden" id="matrix-status" role="status"></p>
+              <div class="matrix__tip tnum" id="matrix-tip" role="tooltip" hidden></div>
+            </div>
+
+            <div class="log" aria-label="run log">
+              <ol class="log__lines tnum" id="log-lines"></ol>
+              <div class="dossier" id="dossier" role="dialog" aria-modal="false" aria-labelledby="dossier-title" hidden>
+                <div class="dossier__head">
+                  <p class="dossier__title" id="dossier-title">scn-0000</p>
+                  <button class="dossier__close" id="dossier-close" type="button">close</button>
+                </div>
+                <p class="dossier__meta" id="dossier-meta"></p>
+                <ol class="dossier__trace" id="dossier-trace"></ol>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="panel__caption">
+          scenario parameters sweep lighting, friction, payload, occlusion, clutter and actuator lag.
+          click a coral cell to jump to its investigation. run data is illustrative.
+        </p>
+      </section>
+
+      <!-- ── 03 · the loop · F4 step sequence ───────────────────── -->
+      <section class="section section--loop" aria-labelledby="loop-title">
+        <header class="section__head">
+          <p class="eyebrow">03 · the loop</p>
+          <h2 class="section__title" id="loop-title">four stages, no field day required.</h2>
+        </header>
+
+        <ol class="steps">
+          <li class="step">
+            <p class="step__num tnum" aria-hidden="true">1.0</p>
+            <div class="step__body">
+              <h3 class="step__title">connect</h3>
+              <p>
+                point metamotion at your simulator and your policy. Isaac Sim, MuJoCo, Genesis, or
+                your in-house sim over gRPC. ONNX, TorchScript, or an HTTP policy server. no rewrite,
+                no new simulator.
+              </p>
+              <div class="code">
+                <p class="code__label">python · sdk</p>
+                <pre><code id="sdk-snippet">import metamotion as mm
+
+run = mm.evaluate(
+    policy   = "s3://ckpts/grasp-v42.onnx",
+    sim      = mm.sims.mujoco("kitchen_v2.xml"),
+    suite    = "kitchen-manipulation",   # 4,096 scenarios
+    baseline = "grasp-v41",
+)
+run.report()   # pass 94.2% · 3 regressions · blocked</code></pre>
+                <button class="code__copy" id="copy-btn" type="button">copy</button>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <p class="step__num tnum" aria-hidden="true">2.0</p>
+            <div class="step__body">
+              <h3 class="step__title">evaluate</h3>
+              <p>
+                every commit and every checkpoint triggers a suite run: thousands of scenarios,
+                procedurally varied across lighting, friction, payload, occlusion and actuator lag,
+                scored against success criteria you define once. runs are seeded and versioned.
+                rerun one from six months ago and you get the same answer.
+              </p>
+            </div>
+          </li>
+
+          <li class="step">
+            <p class="step__num tnum" aria-hidden="true">3.0</p>
+            <div class="step__body">
+              <h3 class="step__title">investigate</h3>
+              <p>
+                a success rate doesn’t tell you why the robot failed. when a scenario fails, agents
+                do the engineering: replay the rollout, sweep the parameters, isolate the cause,
+                write a minimal repro, then generate adjacent scenarios to map the edge of the
+                failure. what lands in your queue isn’t a red number — it’s a finished
+                investigation.
+              </p>
+              <ul class="trace" aria-label="sample investigation trace">
+                <li><span class="trace__tag">replay</span> scn-2141 · grasp mug from drying rack · slip @ 2.4 s</li>
+                <li><span class="trace__tag">sweep</span> illumination 12 → 80 lux · failure holds below 25</li>
+                <li><span class="trace__tag">cause</span> wrist-cam exposure saturates under 25 lux</li>
+                <li><span class="trace__tag">repro</span> wrote scn-2141-min · added 24 adjacent scenarios</li>
+              </ul>
+            </div>
+          </li>
+
+          <li class="step">
+            <p class="step__num tnum" aria-hidden="true">4.0</p>
+            <div class="step__body">
+              <h3 class="step__title">gate</h3>
+              <p>
+                each release gets a deployment report: pass rates with confidence intervals,
+                regressions against the baseline, failure taxonomy, and a verdict your team signs
+                off on. green means evidence, not vibes.
+              </p>
+              <figure class="report">
+                <figcaption class="report__head">deployment report · grasp-v42</figcaption>
+                <ul class="report__rows tnum">
+                  <li><span>pass rate</span><span>94.2% ± 0.7</span></li>
+                  <li><span>vs baseline v41</span><span>+212 fixed · 3 regressed</span></li>
+                  <li><span>unexplained failures</span><span>0 of 238</span></li>
+                  <li class="report__verdict"><span>verdict</span><span>blocked · payload regression, fix before release</span></li>
+                </ul>
+              </figure>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ── 04 · it compounds ──────────────────────────────────── -->
+      <section class="section section--compound" aria-labelledby="compound-title">
+        <header class="section__head">
+          <p class="eyebrow">04 · it compounds</p>
+          <h2 class="section__title" id="compound-title">every failure makes the suite harder to fool.</h2>
+        </header>
+        <div class="problem__grid">
+          <div class="problem__prose">
+            <p>
+              every fix becomes a scenario. every investigation leaves behind a repro, a cause, and
+              a patch of scenario space the suite now watches on every commit. when the field
+              surprises you, the incident gets replayed into the suite — and nothing surprises you
+              the same way twice.
+            </p>
+            <p>
+              that’s the difference between a tool and a system of record: the suite accrues
+              alongside your code. the tenth sensor swap validates in an afternoon because nine
+              investigations already live in the repo. a year in, your eval suite knows your
+              robot’s failure modes better than any single engineer does.
+            </p>
+          </div>
+          <aside class="problem__aside" aria-label="what accrues in the suite">
+            <p class="problem__aside-label">what accrues</p>
+            <ul class="trace trace--ledger">
+              <li><span class="trace__tag">scenarios</span> one per fix · one per field incident</li>
+              <li><span class="trace__tag">repros</span> minimal, seeded, replayable</li>
+              <li><span class="trace__tag">baselines</span> every checkpoint, diffable</li>
+              <li><span class="trace__tag">taxonomy</span> every failure, classified and mapped</li>
+            </ul>
+            <p class="problem__aside-note">versioned artifacts in your repo. they never expire.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ── 05 · the spec · F3 tabular spec sheet ──────────────── -->
+      <section class="section section--spec" aria-labelledby="spec-title">
+        <header class="section__head">
+          <p class="eyebrow">05 · the spec</p>
+          <h2 class="section__title" id="spec-title">bring your simulator. bring your policy.</h2>
+        </header>
+
+        <table class="spec">
+          <tbody>
+            <tr>
+              <th scope="row">simulators</th>
+              <td>Isaac Sim · Isaac Lab · MuJoCo (MJX) · Genesis</td>
+              <td class="spec__note">your own sim via a gRPC adapter</td>
+            </tr>
+            <tr>
+              <th scope="row">policies</th>
+              <td>ONNX · TorchScript · HTTP endpoint</td>
+              <td class="spec__note">VLA checkpoints, diffusion policies, classical stacks</td>
+            </tr>
+            <tr>
+              <th scope="row">scenarios</th>
+              <td>procedural sweeps + agent-authored counterfactuals</td>
+              <td class="spec__note">seeded, versioned, reproducible</td>
+            </tr>
+            <tr>
+              <th scope="row">triggers</th>
+              <td>every commit · every checkpoint · nightly</td>
+              <td class="spec__note">wired to the ci you already run</td>
+            </tr>
+            <tr>
+              <th scope="row">regressions</th>
+              <td>per-scenario diffs across checkpoints</td>
+              <td class="spec__note">flagged before merge, not after deployment</td>
+            </tr>
+            <tr>
+              <th scope="row">reports</th>
+              <td>deployment gates with evidence attached</td>
+              <td class="spec__note">pass rates, confidence intervals, failure taxonomy</td>
+            </tr>
+            <tr>
+              <th scope="row">runs on</th>
+              <td>our cloud or your cluster</td>
+              <td class="spec__note">policies and rollout data stay in your vpc</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ── 06 · why now ───────────────────────────────────────── -->
+      <section class="section section--why" aria-labelledby="why-title">
+        <header class="section__head">
+          <p class="eyebrow">06 · why now</p>
+          <h2 class="section__title" id="why-title">the models got good. the proof didn’t.</h2>
+        </header>
+
+        <div class="why__grid">
+          <div class="why__prose">
+            <p>
+              foundation policies crossed a threshold. one checkpoint now handles many tasks and
+              actually generalizes. producing a plausible policy has gotten cheap. knowing which one
+              to trust has not, and trust is the part that touches hardware and people.
+            </p>
+            <p>
+              the substrate arrived in pieces. physics engines went gpu-native, rendering crossed
+              into photoreal, and a phone walk-through of a warehouse comes back as a scene you can
+              simulate. in parallel, coding agents learned to run long engineering loops on their
+              own. either wave alone changes little; together they make evaluation something that
+              runs continuously, at depth, with no human standing in the middle.
+            </p>
+            <p>
+              software got version control, then continuous integration, then observability — each
+              turned a craft into an engineering discipline. physical AI gets its evaluation layer
+              now, while the fleets are still small. and evaluation is the wedge, not the
+              destination: underneath it, one engine keeps a queryable picture of your robot and
+              everything it has ever failed at. that engine is where an AI-native engineering stack
+              for physical AI starts. the loop closes at evaluation first. it doesn’t end there.
+            </p>
+          </div>
+          <aside class="why__objection" aria-labelledby="objection-title">
+            <h3 class="why__objection-title" id="objection-title">“simulations are doomed to succeed.”</h3>
+            <p>
+              roboticists have repeated that warning since 1993, and it’s why eval-in-sim earned its
+              skepticism. fair enough. but the asymmetry is the point: a policy that fails in
+              simulation will fail on the robot. metamotion hunts failures. it doesn’t certify
+              perfection. sim finds the cliff edges, your field tests confirm the map, and every
+              field failure becomes a scenario the suite never forgets.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ── access · C2 inline form as CTA ─────────────────────── -->
+      <section class="section section--access" id="access" aria-labelledby="access-title">
+        <div class="access__card">
+          <h2 class="access__title" id="access-title">run your first eval.</h2>
+          <p class="access__lede">
+            we onboard a few teams at a time, mostly robotics startups and embodied-AI labs. tell us
+            where to reach you and we’ll wire the first suite with you.
+          </p>
+          <form class="cta-form" id="access-form" novalidate>
+            <div class="cta-form__field">
+              <label class="cta-form__label" for="email">work email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                spellcheck="false"
+                placeholder="you@lab.dev"
+                required
+              />
+            </div>
+            <button class="btn btn--fill" type="submit">request access</button>
+          </form>
+          <p class="cta-form__note" id="form-note" role="status">no deck required. a sim and a checkpoint are plenty.</p>
+        </div>
+      </section>
     </main>
 
-    <script>
-      const TRAIN_EMOJIS = ["🚂", "🚃", "🚅", "🚋", "🚄"];
-      const PUFF_CHARS = ["·", "°", "・", "∘"];
-      const LANE_COUNT = 5;
-      const DISPATCH_THROTTLE_MS = 120;
-      const PUFF_COUNT = 4;
-      const MIN_DURATION_MS = 4500;
-      const MAX_DURATION_MS = 7500;
+    <!-- ── footer · Ft5 statement ───────────────────────────────── -->
+    <footer class="foot">
+      <p class="foot__line">the field test should be a formality.</p>
+      <div class="foot__meta">
+        <span class="foot__wordmark">MetaMotion</span>
+        <a class="foot__link" href="mailto:hello@metamotion.ai">hello@metamotion.ai</a>
+        <span class="foot__fine">© 2026 MetaMotion Inc.</span>
+      </div>
+    </footer>
 
-      const dispatcher = document.querySelector("#dispatcher");
-      const hero = document.querySelector("#hero");
-      const muteButton = document.querySelector("#mute");
-      const counter = document.querySelector("#counter");
-      const choo = new Audio("./public/choo-choo.mp3");
-      choo.preload = "auto";
-
-      let count = 0;
-      let nextId = 1;
-      let lastDispatch = 0;
-      let lastLane = -1;
-      let lastDirection = "rtl";
-      let muted = localStorage.getItem("wtc:muted") === "1";
-
-      function pick(items) {
-        return items[Math.floor(Math.random() * items.length)];
-      }
-
-      function syncMuteButton() {
-        muteButton.textContent = muted ? "🔇" : "🔊";
-        muteButton.setAttribute("aria-label", muted ? "Unmute" : "Mute");
-        muteButton.setAttribute("aria-pressed", String(muted));
-        localStorage.setItem("wtc:muted", muted ? "1" : "0");
-      }
-
-      function updateCounter() {
-        const noun = count === 1 ? "train" : "trains";
-        counter.textContent = `${count} ${noun} dispatched`;
-        document.title =
-          count === 0 ? "welcome to conductor" : `welcome to conductor (${count})`;
-      }
-
-      function playChoo() {
-        if (muted) return;
-        const node = choo.cloneNode(true);
-        node.volume = 0.28;
-        node.play().catch(() => {});
-      }
-
-      function removeNode(event) {
-        event.currentTarget.remove();
-      }
-
-      function createSteam(train, delay) {
-        window.setTimeout(() => {
-          const elapsed = performance.now() - train.startedAt;
-          const progress = Math.min(elapsed / train.durationMs, 1);
-          const puff = document.createElement("span");
-          const x =
-            train.direction === "ltr"
-              ? -15 + 130 * progress
-              : 115 - 130 * progress;
-
-          puff.className = "steam";
-          puff.textContent = pick(PUFF_CHARS);
-          puff.style.left = `${x}vw`;
-          puff.style.top = `${10 + train.lane * 16}vh`;
-          puff.addEventListener("animationend", removeNode, { once: true });
-          dispatcher.append(puff);
-        }, delay);
-      }
-
-      function dispatchTrain() {
-        const now = performance.now();
-        if (now - lastDispatch < DISPATCH_THROTTLE_MS) return;
-        lastDispatch = now;
-
-        let lane = Math.floor(Math.random() * LANE_COUNT);
-        if (lane === lastLane) lane = (lane + 1) % LANE_COUNT;
-        lastLane = lane;
-
-        const direction = lastDirection === "ltr" ? "rtl" : "ltr";
-        lastDirection = direction;
-
-        const durationMs =
-          MIN_DURATION_MS + Math.random() * (MAX_DURATION_MS - MIN_DURATION_MS);
-        const train = {
-          id: nextId++,
-          lane,
-          direction,
-          durationMs,
-          startedAt: now,
-        };
-
-        const trainNode = document.createElement("span");
-        trainNode.className = `train ${direction}`;
-        trainNode.textContent = pick(TRAIN_EMOJIS);
-        trainNode.style.top = `${10 + lane * 16}vh`;
-        trainNode.style.animationDuration = `${durationMs}ms`;
-        trainNode.addEventListener("animationend", removeNode, { once: true });
-        dispatcher.append(trainNode);
-
-        count += 1;
-        hero.classList.add("dispatched");
-        updateCounter();
-        playChoo();
-
-        for (let i = 0; i < PUFF_COUNT; i += 1) {
-          createSteam(train, (durationMs / (PUFF_COUNT + 1)) * (i + 1));
-        }
-      }
-
-      dispatcher.addEventListener("click", dispatchTrain);
-      muteButton.addEventListener("click", (event) => {
-        event.stopPropagation();
-        muted = !muted;
-        syncMuteButton();
-      });
-
-      window.addEventListener("keydown", (event) => {
-        if (event.code === "Space" || event.code === "Enter") {
-          event.preventDefault();
-          dispatchTrain();
-        } else if (event.key === "m" || event.key === "M") {
-          muted = !muted;
-          syncMuteButton();
-        }
-      });
-
-      syncMuteButton();
-      updateCounter();
-    </script>
+    <script src="./site.js" defer></script>
+    <script src="./film3d.js" type="module"></script>
   </body>
 </html>

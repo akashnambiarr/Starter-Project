@@ -1,0 +1,34 @@
+[
+  {
+    "date": "2026-07-19",
+    "macrostructure": "Workbench",
+    "theme": "custom",
+    "theme_axes": "dark / classical-serif / cool-violet",
+    "vibe": "brand violet-blue night lab, evidence-first",
+    "drop": "night",
+    "enrichment": "Tier-A apparatus + three.js real-time 3D product film (scrubbable) + interactive run demo v2",
+    "nav": "N9 edge-aligned minimal",
+    "footer": "Ft5 statement",
+    "brief": "metamotion · closed-loop vision revamp: retint to logo violet/blue, 3D film, narrative restructure"
+  },
+  {
+    "date": "2026-07-19",
+    "macrostructure": "Workbench",
+    "theme": "lumen",
+    "drop": "night",
+    "enrichment": "Tier-A apparatus + Tier-B SVG product film (WAAPI, scrubbable) + interactive run demo v2 (shimmer, dossier, diff sweep)",
+    "nav": "N9 edge-aligned minimal",
+    "footer": "Ft5 statement",
+    "brief": "metamotion · interactivity upgrade: scn-2141 product film + matrix deepening + craft pass"
+  },
+  {
+    "date": "2026-07-18",
+    "macrostructure": "Workbench",
+    "theme": "lumen",
+    "drop": "night",
+    "enrichment": "Tier-A pure-CSS apparatus (evaluation chamber)",
+    "nav": "N9 edge-aligned minimal",
+    "footer": "Ft5 statement",
+    "brief": "metamotion · continuous policy evaluation for physical AI · dark, technical, category-creating"
+  }
+]

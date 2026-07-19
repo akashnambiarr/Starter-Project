@@ -1,0 +1,117 @@
+/* Hallmark · tokens · theme: custom "Signal Violet" — night lab retinted to the metamotion mark
+ * vibe: brand violet→blue on late-night paper · evidence-first · coral kept as the failure signal
+ * paper oklch(13% 0.018 282) [dark] · accent oklch(74% 0.14 292) [cool violet] · display Instrument Serif (roman) + body Geist
+ * brand stops sampled from public/logo.png: violet oklch(55.6% 0.252 299) · blue oklch(59.6% 0.203 269)
+ * axes: paper-band dark · display-style classical-serif · accent-hue cool — differs from previous run (Lumen brass) on accent hue
+ * Every colour, font, space, size, easing, duration, radius and rule in site.css references these names.
+ */
+
+:root {
+  /* ── colour · Signal Violet ───────────────────────────────── */
+  --color-paper:      oklch(13% 0.018 282);           /* late-night studio, violet-blue tilt */
+  --color-paper-2:    oklch(16.5% 0.019 282);         /* elevated panel */
+  --color-paper-3:    oklch(20% 0.02 282);            /* higher chrome (inputs, hover) */
+  --color-ink:        oklch(96% 0.006 282);           /* headlines, near-white */
+  --color-ink-2:      oklch(85% 0.012 282);           /* body prose */
+  --color-muted:      oklch(69% 0.014 282);           /* secondary prose, captions */
+  --color-neutral:    oklch(60% 0.014 282);           /* tertiary, disabled text — holds 4.5:1 on paper at 13px */
+  --color-accent:     oklch(74% 0.14 292);            /* signal violet — emits (8.3:1 on paper) */
+  --color-accent-bright: oklch(80% 0.12 290);         /* violet, hover state */
+  --color-accent-dim: oklch(56% 0.17 292);            /* violet at rest (ticks, quiet marks) */
+  --color-accent-2:   oklch(68% 0.16 18);             /* coral chord — verb landmark, failures */
+  --color-focus:      oklch(74% 0.14 292);            /* focus rings = signal violet */
+  --color-glow:       oklch(70% 0.19 295 / 0.42);     /* dense halo (apparatus only) */
+  --color-glow-2:     oklch(70% 0.19 295 / 0.14);     /* chamber inner wash */
+  --color-glow-far:   oklch(64% 0.2 275 / 0.22);      /* filament outer halo, blue lean */
+  --color-filament-tip: oklch(96% 0.04 295);          /* filament hot ends */
+  --color-chamber:    oklch(17% 0.02 282 / 0.8);      /* chamber fill */
+  --color-paper-emit: oklch(70% 0.19 295 / 0.04);     /* canvas inner-emit wash */
+  --color-card-emit:  oklch(70% 0.19 295 / 0.05);     /* card lit-from-within, rest */
+  --color-card-emit-hover: oklch(70% 0.19 295 / 0.11);
+
+  /* brand — sampled from the logo mark, used only where the brand speaks */
+  --color-brand-violet: oklch(55.6% 0.252 299);       /* logo top-left */
+  --color-brand-blue:   oklch(59.6% 0.203 269);       /* logo bottom-right */
+  --color-brand-violet-deep: oklch(51% 0.24 299);     /* CTA gradient stop — holds ≥4.5:1 under white label */
+  --color-brand-blue-deep:   oklch(52% 0.19 268);     /* CTA gradient stop — holds ≥4.5:1 under white label */
+  --gradient-brand: linear-gradient(135deg, var(--color-brand-violet), var(--color-brand-blue));
+  --gradient-brand-deep: linear-gradient(135deg, var(--color-brand-violet-deep), var(--color-brand-blue-deep));
+
+  /* data cells — the evaluation matrix */
+  --color-cell-idle:  oklch(22% 0.02 282);            /* not yet evaluated */
+  --color-cell-pass:  oklch(33% 0.045 285);           /* pass — recedes, violet family */
+  --color-cell-fail:  oklch(68% 0.16 18);             /* fail — coral, the signal */
+  --color-cell-fixed: oklch(60% 0.15 267);            /* diff: failed in baseline, passes now — brand blue */
+  --color-cell-run:   oklch(74% 0.14 292);            /* currently evaluating */
+
+  /* rules & hairlines (alpha is the overlay modifier, per theme spec) */
+  --color-rule:       oklch(96% 0.006 282 / 0.13);
+  --color-rule-2:     oklch(96% 0.006 282 / 0.07);
+  --rule-blueprint:   oklch(96% 0.006 282 / 0.045);
+  --rule-hair: 1px;
+
+  /* ── type ─────────────────────────────────────────────────── */
+  --font-display: "Instrument Serif", "Tiempos Headline", ui-serif, Georgia, serif;
+  --font-body:    "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-label:   "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* 1.25 major-third scale on a 16px base */
+  --text-xs:   0.6875rem;  /* 11px — mono labels */
+  --text-sm:   0.8125rem;  /* 13px — captions, fine print */
+  --text-base: 1rem;
+  --text-md:   1.25rem;
+  --text-lg:   1.5625rem;
+  --text-xl:   1.953rem;
+  --text-2xl:  2.441rem;
+  --text-3xl:  3.052rem;
+  --text-display-s: clamp(2.1rem, 2.6vw + 1rem, 3.4rem);
+  --text-display:   clamp(2.75rem, 5vw + 1rem, 5.25rem);
+
+  --tracking-tight: -0.032em;
+  --tracking-micro: 0.10em;
+  --leading-display: 1.04;
+  --leading-body: 1.62;
+
+  /* ── space · 4pt scale ────────────────────────────────────── */
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs:  0.5rem;
+  --space-sm:  0.75rem;
+  --space-md:  1rem;
+  --space-lg:  1.5rem;
+  --space-xl:  2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 9rem;
+
+  --page-gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --content-max: 74rem;
+  --measure: 62ch;
+
+  /* ── motion ───────────────────────────────────────────────── */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in:     cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-soft:   cubic-bezier(0.3, 0.9, 0.4, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long:  420ms;
+  --dur-pulse: 4s;
+  --dur-film:  19s;                                  /* product-film master timeline */
+
+  /* ── depth ────────────────────────────────────────────────── */
+  --shadow-chrome: 0 24px 60px -28px oklch(0% 0 0 / 0.55);
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+
+  /* ── shape ────────────────────────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+}
